@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NOMAD | Mochilas de Importación</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #3d5a45; /* Verde Oliva / Militar */
+            --accent: #d4a373;  /* Arena / Cuero */
+            --bg: #ffffff;
+            --surface: #f7f9f6; /* Fondo con un sutil toque verdoso claro */
+            --text-main: #222522;
+            --text-dim: #707571;
+            --wa-color: #25D366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text-main); overflow-x: hidden; }
+
+        /* Navegación Fija */
+        nav { 
+            padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; 
+            position: sticky; top: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); z-index: 1000; border-bottom: 1px solid #eaeaea;
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; color: var(--primary); }
+        .logo span { color: var(--accent); }
+        .cart-icon-wrapper { position: relative; cursor: pointer; font-size: 1.3rem; }
+        .badge { position: absolute; top: -5px; right: -8px; background: var(--accent); color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 50%; font-weight: 700; }
+
+        /* Portada / Hero */
+        .hero { 
+            height: 45vh; 
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=1200') center/cover;
+            display: flex; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px;
+        }
+        .hero h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; }
+        .hero p { text-transform: uppercase; letter-spacing: 3px; font-size: 0.75rem; margin-top: 8px; color: var(--accent); font-weight: 600; }
+
+        /* Buscador y Chips */
+        .controls-section { padding: 20px 5%; background: var(--surface); }
+        .search-box { background: #fff; padding: 12px 18px; border-radius: 12px; display: flex; align-items: center; margin-bottom: 15px; border: 1px solid #e2e8f0; }
+        .search-box input { border: none; background: transparent; width: 100%; margin-left: 10px; font-size: 1rem; font-family: inherit; }
+        
+        .filter-container { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+        .filter-container::-webkit-scrollbar { display: none; }
+        .chip { padding: 10px 20px; border: 1px solid #e2e8f0; border-radius: 50px; white-space: nowrap; font-size: 0.8rem; background: #fff; transition: 0.2s; flex-shrink: 0; font-weight: 600; }
+        .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Encabezados de Secciones */
+        .section-header { padding: 35px 5% 10px; }
+        .section-title-wrapper { border-left: 4px solid var(--accent); padding-left: 12px; }
+        .section-subtitle { font-size: 0.65rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+        .section-title { font-size: 1.5rem; font-weight: 800; }
+
+        /* Grid Óptimo para Pulgares */
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 15px 5% 30px; }
+        .card { background: #fff; border-radius: 16px; overflow: hidden; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.01); border: 1px solid #f0f0f0; }
+        .card-img { aspect-ratio: 1/1.1; background: #fafafa; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; }
+        .card-info { padding: 12px; }
+        .card-info h4 { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #2d3748; }
+        .card-price { font-weight: 800; font-size: 1rem; color: var(--primary); margin-top: 4px; }
+        .tag { position: absolute; top: 10px; left: 10px; background: rgba(61, 90, 69, 0.9); color: white; font-size: 0.55rem; padding: 4px 8px; border-radius: 6px; font-weight: 700; text-transform: uppercase; z-index: 2; }
+
+        /* Modal Deslizable (Botón atrás optimizado) */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; z-index: 5000; backdrop-filter: blur(4px); }
+        .modal.active { display: flex; }
+        .modal-content { background: white; width: 100%; border-radius: 24px 24px 0 0; max-height: 90vh; overflow-y: auto; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0, 0, 0.2, 1); }
+        .modal.active .modal-content { transform: translateY(0); }
+        .close-btn { position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 100; }
+        
+        .m-img-box { width: 100%; height: 360px; background: #fafafa; display: flex; align-items: center; justify-content: center; }
+        .m-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .m-details { padding: 25px 6%; }
+        .size-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0 25px; }
+        .size-btn { padding: 12px; border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; font-weight: 700; font-size: 0.8rem; font-family: inherit; }
+        .size-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .btn-buy { background: var(--primary); color: white; width: 100%; padding: 18px; border: none; border-radius: 14px; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 10px; font-family: inherit; font-size: 0.95rem; }
+
+        /* Bolsa lateral */
+        .sidebar { position: fixed; top: 0; right: -100%; width: 100%; max-width: 400px; height: 100vh; background: white; z-index: 6000; transition: 0.3s; padding: 25px; display: flex; flex-direction: column; }
+        .sidebar.active { right: 0; }
+        .cart-item { display: flex; gap: 12px; margin-bottom: 12px; padding: 12px; background: var(--surface); border-radius: 12px; align-items: center; }
+        .cart-item img { width: 55px; height: 55px; border-radius: 8px; object-fit: cover; }
+
+        /* WhatsApp de Asistencia */
+        .wa-float-group { position: fixed; bottom: 20px; right: 20px; display: flex; align-items: center; gap: 10px; z-index: 4000; cursor: pointer; }
+        .wa-float-msg { background: white; color: var(--text-main); font-size: 0.75rem; padding: 8px 14px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); font-weight: 600; border: 1px solid #eee; }
+        .wa-float { background: var(--primary); color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        /* Footer */
+        footer { background: #1e221f; color: #fff; padding: 50px 8% 30px; margin-top: 20px; }
+        .f-grid { display: grid; gap: 30px; }
+        .f-col h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; color: var(--accent); }
+        .f-col p, .f-col li { font-size: 0.8rem; color: #a0a5a1; list-style: none; margin-bottom: 8px; }
+
+        @media (min-width: 768px) {
+            .products-grid { grid-template-columns: repeat(4, 1fr); }
+            .modal-content { max-width: 500px; margin: auto; border-radius: 20px; margin-bottom: 20px; }
+            .modal { align-items: center; }
+            .f-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">NOMAD<span>.🎒</span></div>
+        <div class="cart-icon-wrapper" onclick="toggleCart(true)">
+            <i class="fas fa-shopping-bag"></i>
+            <span class="badge" id="cart-count">0</span>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div>
+            <h1>Equipamiento Urbano<br>y de Viaje</h1>
+            <p>Importaciones Exclusivas • Calidad Premium</p>
+        </div>
+    </header>
+
+    <div class="controls-section">
+        <div class="search-box">
+            <i class="fas fa-search" style="color:var(--primary)"></i>
+            <input type="text" id="searchInput" placeholder="Buscar mochila, morral, maleta..." onkeyup="render()">
+        </div>
+        <div class="filter-container">
+            <div class="chip active" onclick="filterCat('all', this)">Todo el Stock</div>
+            <div class="chip" onclick="filterCat('Tech & Urbana', this)">Tech & Urbana</div>
+            <div class="chip" onclick="filterCat('Viaje & Outdoor', this)">Viaje & Outdoor</div>
+        </div>
+    </div>
+
+    <div id="section-tech">
+        <div class="section-header">
+            <div class="section-title-wrapper">
+                <p class="section-subtitle">Drop Importado</p>
+                <h2 class="section-title">Urban & Tech Packs</h2>
+            </div>
+        </div>
+        <main class="products-grid" id="grid-tech"></main>
+    </div>
+
+    <div id="section-viaje">
+        <div class="section-header">
+            <div class="section-title-wrapper" style="border-color: var(--primary);">
+                <p class="section-subtitle">Listas para la aventura</p>
+                <h2 class="section-title">Viaje & Adventure</h2>
+            </div>
+        </div>
+        <main class="products-grid" id="grid-viaje"></main>
+    </div>
+
+    <div class="modal" id="modal" onclick="history.back()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="close-btn" onclick="history.back()"><i class="fas fa-times"></i></div>
+            <div class="m-img-box"><img id="m-img" src=""></div>
+            <div class="m-details">
+                <h2 id="m-name"></h2>
+                <p id="m-price" style="font-size: 1.4rem; font-weight: 800; color: var(--primary); margin: 8px 0;"></p>
+                <p id="m-desc" style="font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 20px;"></p>
+                
+                <p style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Selecciona la Capacidad:</p>
+                <div class="size-selector" id="m-sizes"></div>
+
+                <button class="btn-buy" onclick="addToCart()">
+                    <i class="fas fa-cart-plus"></i> AGREGAR A MI BOLSA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar" id="cart-side">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+            <h2 style="font-weight: 800;">Mi Bolsa</h2>
+            <i class="fas fa-times" onclick="history.back()" style="font-size: 1.3rem; cursor: pointer;"></i>
+        </div>
+        <div id="cart-items" style="flex:1; overflow-y:auto;"></div>
+        <div style="padding-top: 20px; border-top: 1px solid #eee;">
+            <input type="text" id="cust-name" placeholder="Tu nombre completo" style="width:100%; padding:15px; border:1px solid #eee; border-radius:12px; margin-bottom:15px; font-family: inherit;">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size: 1.2rem; margin-bottom:20px;">
+                <span>Total:</span><span id="cart-total" style="color:var(--primary)">Bs. 0</span>
+            </div>
+            <button class="btn-buy" style="background:var(--wa-color);" onclick="sendOrder()">
+                <i class="fab fa-whatsapp"></i> PEDIR POR WHATSAPP
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="f-grid">
+            <div class="f-col">
+                <h4>NOMAD STORE</h4>
+                <p>Especialistas en mochilas y equipaje de importación directa. Calidad global en tus manos.</p>
+            </div>
+            <div class="f-col">
+                <h4>Envíos</h4>
+                <p>Despachos diarios a terminales y envíos express a domicilio.</p>
+            </div>
+            <div class="f-col">
+                <h4>Contacto</h4>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt" style="margin-right:8px;"></i> Santa Cruz - Bolivia</li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <div class="wa-float-group" onclick="window.open('https://wa.me/591XXXXXX?text=Hola Nomad, quiero consultar sobre el litraje de una mochila...')">
+        <span class="wa-float-msg">¿Qué capacidad necesitas?</span>
+        <div class="wa-float"><i class="fab fa-whatsapp"></i></div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, type: 'Tech & Urbana', name: 'CyberPack Pro Antirrobo', price: 295, tag: 'Top Ventas', desc: 'Impermeable, con puerto de carga USB exterior y compartimento oculto para laptop de 15.6".', sizes: ['22 Litros', '28 Litros'], img: 'https://images.unsplash.com/photo-1581605405669-fcdf81165afa?w=800' },
+            { id: 2, type: 'Viaje & Outdoor', name: 'Nordic Trekking 45', price: 480, tag: 'Importado', desc: 'Espaldar ergonómico con ventilación asistida, ideal para viajes largos o senderismo.', sizes: ['45 Litros'], img: 'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=800' },
+            { id: 3, type: 'Tech & Urbana', name: 'Minimalist Leather RollTop', price: 340, tag: 'Exclusivo', desc: 'Diseño elegante de cuero PU importado de alta resistencia con cierre enrollable ajustable.', sizes: ['20 Litros'], img: 'https://images.unsplash.com/photo-1547949003-9792a18a2601?w=800' },
+            { id: 4, type: 'Viaje & Outdoor', name: 'Overlander Duffle-Bag', price: 390, tag: 'Nuevo', desc: 'Mochila y maletín 2 en 1. Material lona militar balística ultra resistente.', sizes: ['35 Litros', '50 Litros'], img: 'https://images.unsplash.com/photo-1605733160314-4fc7dad4bb16?w=800' }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('nomad_cart')) || [];
+        let filter = 'all';
+        let selectedProduct = null;
+        let selectedSize = null;
+
+        // Historial Inteligente para que el botón "Atrás" del celular cierre modales
+        window.onpopstate = () => {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('cart-side').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        };
+
+        function render() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = products.filter(p => (filter === 'all' || p.type === filter) && p.name.toLowerCase().includes(query));
+            
+            const tech = filtered.filter(p => p.type === 'Tech & Urbana');
+            const viaje = filtered.filter(p => p.type === 'Viaje & Outdoor');
+
+            document.getElementById('section-tech').style.display = tech.length ? 'block' : 'none';
+            document.getElementById('section-viaje').style.display = viaje.length ? 'block' : 'none';
+
+            document.getElementById('grid-tech').innerHTML = tech.map(p => createCard(p)).join('');
+            document.getElementById('grid-viaje').innerHTML = viaje.map(p => createCard(p)).join('');
+        }
+
+        function createCard(p) {
+            return `
+                <div class="card" onclick="openModal(${p.id})">
+                    <div class="tag">${p.tag}</div>
+                    <div class="card-img"><img src="${p.img}" loading="lazy"></div>
+                    <div class="card-info">
+                        <h4>${p.name}</h4>
+                        <p class="card-price">Bs. ${p.price}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openModal(id) {
+            selectedProduct = products.find(p => p.id === id);
+            selectedSize = null;
+            document.getElementById('m-name').innerText = selectedProduct.name;
+            document.getElementById('m-price').innerText = `Bs. ${selectedProduct.price}`;
+            document.getElementById('m-desc').innerText = selectedProduct.desc;
+            document.getElementById('m-img').src = selectedProduct.img;
+            document.getElementById('m-sizes').innerHTML = selectedProduct.sizes.map(s => 
+                `<button class="size-btn" onclick="selectSize('${s}', this)">${s}</button>`
+            ).join('');
+            
+            document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            history.pushState({view: 'modal'}, "");
+        }
+
+        function selectSize(size, btn) {
+            selectedSize = size;
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function toggleCart(show) {
+            if(show) {
+                document.getElementById('cart-side').classList.add('active');
+                history.pushState({view: 'cart'}, "");
+            } else {
+                if(document.getElementById('cart-side').classList.contains('active')) history.back();
+            }
+        }
+
+        function addToCart() {
+            if(!selectedSize) return alert("Por favor selecciona una capacidad / litraje");
+            cart.push({...selectedProduct, size: selectedSize});
+            updateCart();
+            history.back();
+            setTimeout(() => toggleCart(true), 300);
+        }
+
+        function updateCart() {
+            let total = 0;
+            document.getElementById('cart-items').innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `<div class="cart-item"><img src="${item.img}"><div style="flex:1"><p style="font-weight:700; font-size:0.8rem;">${item.name}</p><p style="font-size:0.7rem; color:gray;">Capacidad: ${item.size}</p></div><i class="fas fa-trash" style="color:#ffb3b3; cursor:pointer;" onclick="removeItem(${index})"></i></div>`;
+            }).join('');
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('cart-total').innerText = `Bs. ${total}`;
+            localStorage.setItem('nomad_cart', JSON.stringify(cart));
+        }
+
+        function removeItem(i) { cart.splice(i, 1); updateCart(); }
+
+        function filterCat(c, btn) {
+            document.querySelectorAll('.chip').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            filter = c;
+            render();
+        }
+
+        function sendOrder() {
+            const name = document.getElementById('cust-name').value;
+            if(!cart.length || !name) return alert("Por favor ingresa tu nombre completo");
+            let msg = `🎒 *PEDIDO NOMAD STORE*\n👤 *Cliente:* ${name}\n----------\n`;
+            cart.forEach(i => msg += `• ${i.name} (${i.size}) - Bs. ${i.price}\n`);
+            msg += `----------\n*TOTAL:* ${document.getElementById('cart-total').innerText}\n\nPor favor confírmame disponibilidad de stock para entrega inmediata.`;
+            window.open(`https://wa.me/591XXXXXX?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        render();
+        updateCart();
+    </script>
+</body>
+</html>
